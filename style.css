@@ -1,0 +1,545 @@
+﻿/* ============================================================
+   style.css  —  Snake Game  |  Modern Dark Theme  (Full Game)
+   ============================================================
+   Table of Contents
+   ------------------------------------------------------------------
+   1.  CSS Custom Properties (Design Tokens)
+   2.  CSS Reset & Base Styles
+   3.  App Wrapper
+   4.  Header
+       4a. Pixel Icon
+       4b. Title Text
+       4c. Glow Accent
+   5.  Score Section & Cards
+   6.  Game Container
+       6a. Corner Decorations
+       6b. Canvas
+       6c. Game Overlay
+       6d. Start Button
+   7.  Mobile D-Pad Controls
+   8.  Controls Hint Footer
+   9.  Animations & Keyframes
+   10. Responsive Breakpoints
+   ================================================================ */
+
+
+/* ================================================================
+   1. CSS Custom Properties
+   ================================================================ */
+:root {
+  --clr-bg-page:        #0a0a14;
+  --clr-bg-surface:     #111122;
+  --clr-bg-elevated:    #1a1a2e;
+  --clr-border:         #2a2a4a;
+
+  --clr-snake:          #22d87a;
+  --clr-snake-dim:      #16a358;
+  --clr-food:           #ff5f6d;
+  --clr-gold:           #ffd166;
+  --clr-text-primary:   #e8e8f0;
+  --clr-text-secondary: #8888aa;
+  --clr-text-muted:     #555570;
+  --clr-overlay-bg:     rgba(10, 10, 20, 0.90);
+
+  --glow-green:  0 0 16px rgba(34, 216, 122, 0.45);
+  --glow-gold:   0 0 16px rgba(255, 209, 102, 0.4);
+  --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.5);
+
+  --font-ui:    'Inter', system-ui, sans-serif;
+  --font-game:  'Orbitron', monospace;
+
+  --gap-sm:    0.5rem;
+  --gap-md:    1rem;
+  --gap-lg:    1.5rem;
+  --gap-xl:    2rem;
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+
+  --transition-fast: 150ms ease;
+  --transition-base: 280ms ease;
+}
+
+
+/* ================================================================
+   2. CSS Reset & Base Styles
+   ================================================================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { font-size: 16px; scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font-ui);
+  background-color: var(--clr-bg-page);
+  color: var(--clr-text-primary);
+  min-height: 100dvh;
+  overflow-x: hidden;
+  background-image:
+    radial-gradient(ellipse at 20% 10%, rgba(34, 216, 122, 0.06) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 90%, rgba(255, 95, 109, 0.05) 0%, transparent 50%);
+}
+
+:focus-visible {
+  outline: 2px solid var(--clr-snake);
+  outline-offset: 3px;
+  border-radius: var(--radius-sm);
+}
+
+
+/* ================================================================
+   3. App Wrapper
+   ================================================================ */
+.app-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100dvh;
+  padding: var(--gap-lg) var(--gap-md);
+  gap: var(--gap-lg);
+}
+
+
+/* ================================================================
+   4. Header
+   ================================================================ */
+.game-header {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-md);
+  position: relative;
+  user-select: none;
+}
+
+/* 4a. Pixel Icon */
+.header-icon { display: flex; gap: 4px; align-items: flex-end; }
+
+.pixel {
+  display: block;
+  border-radius: 3px;
+  background: var(--clr-snake);
+  box-shadow: var(--glow-green);
+  animation: pixelPulse 2.4s ease-in-out infinite;
+}
+.pixel-1 { width: 14px; height: 14px; animation-delay: 0s;   }
+.pixel-2 { width: 14px; height: 10px; animation-delay: 0.3s; }
+.pixel-3 { width: 14px; height: 7px;  animation-delay: 0.6s; }
+
+/* 4b. Title */
+.header-text { display: flex; flex-direction: column; gap: 2px; }
+
+.game-title {
+  font-family: var(--font-game);
+  font-size: clamp(1.8rem, 5vw, 2.8rem);
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: linear-gradient(135deg, var(--clr-snake) 0%, #7fffb0 60%, var(--clr-snake-dim) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  filter: drop-shadow(0 0 10px rgba(34, 216, 122, 0.5));
+}
+
+.game-subtitle {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--clr-text-muted);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+/* 4c. Glow Accent */
+.header-glow {
+  position: absolute;
+  top: 50%; left: 50%;
+  translate: -50% -50%;
+  width: 180px; height: 60px;
+  background: radial-gradient(ellipse, rgba(34, 216, 122, 0.12) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: -1;
+}
+
+
+/* ================================================================
+   5. Score Section & Cards
+   ================================================================ */
+.score-section {
+  display: flex;
+  gap: var(--gap-md);
+  width: 100%;
+  max-width: 440px;
+}
+
+.score-card {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 0.75rem var(--gap-md);
+  background: var(--clr-bg-surface);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  transition: border-color var(--transition-base), box-shadow var(--transition-base);
+}
+
+.score-card:hover {
+  border-color: rgba(34, 216, 122, 0.3);
+  box-shadow: var(--shadow-card), var(--glow-green);
+}
+
+/* Gold highlight for "Best" card */
+.score-card--highlight {
+  border-color: rgba(255, 209, 102, 0.35);
+  background: linear-gradient(160deg, var(--clr-bg-surface), #1e1a10);
+}
+.score-card--highlight:hover {
+  border-color: rgba(255, 209, 102, 0.65);
+  box-shadow: var(--shadow-card), var(--glow-gold);
+}
+.score-card--highlight .score-value {
+  color: var(--clr-gold);
+  filter: drop-shadow(0 0 6px rgba(255, 209, 102, 0.5));
+}
+
+/* Level-up flash animation */
+.score-card.level-flash {
+  animation: levelFlash 0.6s ease forwards;
+}
+
+.score-label {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--clr-text-muted);
+}
+
+.score-value {
+  font-family: var(--font-game);
+  font-size: clamp(1.25rem, 4vw, 1.6rem);
+  font-weight: 700;
+  color: var(--clr-snake);
+  line-height: 1;
+  transition: transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.score-value.pop { transform: scale(1.35); }
+
+
+/* ================================================================
+   6. Game Container
+   ================================================================ */
+.game-container {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  aspect-ratio: 1 / 1;
+  background: var(--clr-bg-surface);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card), 0 0 40px rgba(34, 216, 122, 0.06);
+  overflow: hidden;
+  /* Prevent canvas drag / text select on desktop */
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* 6a. Corner decorations */
+.corner {
+  position: absolute;
+  width: 18px; height: 18px;
+  border-color: var(--clr-snake);
+  border-style: solid;
+  border-width: 0;
+  opacity: 0.7;
+  z-index: 10;
+  pointer-events: none;
+}
+.corner--tl { top: 10px;    left: 10px;    border-top-width: 2px; border-left-width: 2px;    border-top-left-radius: 4px;    }
+.corner--tr { top: 10px;    right: 10px;   border-top-width: 2px; border-right-width: 2px;   border-top-right-radius: 4px;   }
+.corner--bl { bottom: 10px; left: 10px;    border-bottom-width: 2px; border-left-width: 2px; border-bottom-left-radius: 4px; }
+.corner--br { bottom: 10px; right: 10px;   border-bottom-width: 2px; border-right-width: 2px; border-bottom-right-radius: 4px; }
+
+/* 6b. Canvas */
+.game-canvas {
+  display: block;
+  width: 100%; height: 100%;
+  border-radius: calc(var(--radius-lg) - 1px);
+  touch-action: none;   /* prevent scroll-hijack during swipe */
+}
+
+/* 6c. Game Overlay */
+.game-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--clr-overlay-bg);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-radius: var(--radius-lg);
+  z-index: 20;
+  opacity: 1;
+  transition: opacity var(--transition-base);
+}
+
+.game-overlay.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.overlay-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--gap-md);
+  text-align: center;
+  padding: var(--gap-xl);
+  animation: overlaySlideIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.overlay-emoji {
+  font-size: 3rem;
+  line-height: 1;
+  filter: drop-shadow(0 0 12px rgba(34, 216, 122, 0.6));
+  animation: floatBounce 3s ease-in-out infinite;
+}
+
+.overlay-title {
+  font-family: var(--font-game);
+  font-size: clamp(1.4rem, 5vw, 2rem);
+  font-weight: 900;
+  color: var(--clr-text-primary);
+  letter-spacing: 0.05em;
+}
+
+.overlay-message {
+  font-size: 0.9rem;
+  color: var(--clr-text-secondary);
+  line-height: 1.7;
+}
+
+.overlay-message kbd {
+  display: inline-block;
+  padding: 2px 8px;
+  background: var(--clr-bg-elevated);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-game);
+  font-size: 0.72rem;
+  color: var(--clr-snake);
+  vertical-align: middle;
+}
+
+.overlay-message strong {
+  color: var(--clr-snake);
+  font-weight: 700;
+}
+
+/* 6d. Start / Resume Button */
+.btn-start {
+  margin-top: var(--gap-sm);
+  padding: 0.75rem 2.5rem;
+  font-family: var(--font-game);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #0a0a14;
+  background: linear-gradient(135deg, var(--clr-snake), #7fffb0);
+  border: none;
+  border-radius: 50px;
+  cursor: pointer;
+  box-shadow: 0 4px 20px rgba(34, 216, 122, 0.45);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast), filter var(--transition-fast);
+}
+
+.btn-start:hover {
+  transform: translateY(-2px) scale(1.03);
+  box-shadow: 0 6px 28px rgba(34, 216, 122, 0.65);
+  filter: brightness(1.1);
+}
+
+.btn-start:active {
+  transform: translateY(0) scale(0.97);
+  box-shadow: 0 2px 10px rgba(34, 216, 122, 0.35);
+}
+
+
+/* ================================================================
+   7. Mobile D-Pad Controls
+   Shown only on touch devices / small screens (see breakpoints).
+   ================================================================ */
+.dpad {
+  display: none;       /* hidden by default — shown on mobile */
+  grid-template-areas:
+    ". up ."
+    "left . right"
+    ". down .";
+  grid-template-columns: repeat(3, 52px);
+  grid-template-rows:    repeat(3, 52px);
+  gap: 6px;
+}
+
+/* Individual D-pad buttons */
+.dpad-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  background: var(--clr-bg-surface);
+  border: 1px solid var(--clr-border);
+  border-bottom-width: 3px;
+  border-radius: var(--radius-md);
+  color: var(--clr-text-secondary);
+  cursor: pointer;
+  transition: background var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.dpad-btn:active,
+.dpad-btn.pressed {
+  background: var(--clr-bg-elevated);
+  border-color: var(--clr-snake);
+  color: var(--clr-snake);
+  transform: scale(0.93) translateY(2px);
+  border-bottom-width: 1px;
+}
+
+.dpad-btn--up    { grid-area: up;    }
+.dpad-btn--left  { grid-area: left;  }
+.dpad-btn--right { grid-area: right; }
+.dpad-btn--down  { grid-area: down;  }
+
+
+/* ================================================================
+   8. Controls Hint Footer
+   ================================================================ */
+.controls-hint {
+  display: flex;
+  gap: var(--gap-lg);
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.hint-group {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-sm);
+}
+
+.hint-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--clr-text-muted);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.key-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 6px;
+  font-family: var(--font-ui);
+  font-size: 0.7rem;
+  font-style: normal;
+  font-weight: 600;
+  color: var(--clr-text-secondary);
+  background: var(--clr-bg-surface);
+  border: 1px solid var(--clr-border);
+  border-bottom-width: 3px;
+  border-radius: var(--radius-sm);
+  box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+  transition: border-color var(--transition-fast), color var(--transition-fast);
+  user-select: none;
+}
+
+.key-icon:hover {
+  border-color: rgba(34, 216, 122, 0.5);
+  color: var(--clr-snake);
+}
+
+
+/* ================================================================
+   9. Animations & Keyframes
+   ================================================================ */
+
+@keyframes pixelPulse {
+  0%, 100% { opacity: 1; transform: scaleY(1);    }
+  50%       { opacity: 0.6; transform: scaleY(0.75); }
+}
+
+@keyframes overlaySlideIn {
+  from { opacity: 0; transform: translateY(20px) scale(0.95); }
+  to   { opacity: 1; transform: translateY(0)    scale(1);    }
+}
+
+@keyframes floatBounce {
+  0%, 100% { transform: translateY(0);   }
+  50%       { transform: translateY(-8px); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* Level-up flash: pulse gold border */
+@keyframes levelFlash {
+  0%   { border-color: var(--clr-gold); box-shadow: var(--shadow-card), 0 0 24px rgba(255,209,102,0.7); }
+  50%  { border-color: var(--clr-gold); box-shadow: var(--shadow-card), 0 0 40px rgba(255,209,102,0.9); }
+  100% { border-color: var(--clr-border); box-shadow: var(--shadow-card); }
+}
+
+
+/* ================================================================
+   10. Responsive Breakpoints
+   ================================================================ */
+
+/* Touch / small screens: show D-pad, adjust gaps */
+@media (max-width: 600px) {
+  :root {
+    --gap-lg: 1rem;
+    --gap-xl: 1.25rem;
+  }
+
+  .app-wrapper {
+    padding: var(--gap-md) var(--gap-sm);
+    gap: var(--gap-md);
+  }
+
+  .score-section { gap: var(--gap-sm); }
+  .score-card    { padding: 0.6rem var(--gap-sm); }
+
+  /* Show D-pad on mobile */
+  .dpad { display: grid; }
+
+  /* Hide keyboard hint on mobile */
+  .controls-hint { display: none; }
+}
+
+/* Very small: hide extra chrome */
+@media (max-width: 360px) {
+  .game-title { font-size: 1.6rem; }
+}
+
+/* Large desktop: cap width */
+@media (min-width: 900px) {
+  .app-wrapper {
+    gap: var(--gap-xl);
+  }
+  .game-container,
+  .score-section {
+    max-width: 480px;
+  }
+}

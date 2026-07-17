@@ -1,0 +1,122 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- SEO -->
+    <title>Snake Game | Classic Arcade</title>
+    <meta name="description" content="Play the classic Snake Game in your browser. Modern dark theme, levels, high score — built with HTML5 Canvas." />
+    <meta name="theme-color" content="#0f0f1a" />
+
+    <!-- Google Fonts: Inter + Orbitron -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@700;900&display=swap" rel="stylesheet" />
+
+    <link rel="stylesheet" href="style.css" />
+  </head>
+
+  <body>
+    <!-- =========================================================
+         APP WRAPPER
+    ========================================================= -->
+    <div class="app-wrapper" id="app-wrapper">
+
+      <!-- HEADER -->
+      <header class="game-header" id="game-header">
+        <div class="header-icon" aria-hidden="true">
+          <span class="pixel pixel-1"></span>
+          <span class="pixel pixel-2"></span>
+          <span class="pixel pixel-3"></span>
+        </div>
+        <div class="header-text">
+          <h1 class="game-title">Snake</h1>
+          <p class="game-subtitle">Classic Arcade Game</p>
+        </div>
+        <div class="header-glow" aria-hidden="true"></div>
+      </header>
+
+      <!-- SCORE SECTION -->
+      <section class="score-section" id="score-section" aria-label="Game Statistics">
+        <div class="score-card" id="card-score">
+          <span class="score-label">Score</span>
+          <span class="score-value" id="current-score">0</span>
+        </div>
+        <div class="score-card score-card--highlight" id="card-high-score">
+          <span class="score-label">Best</span>
+          <span class="score-value" id="high-score">0</span>
+        </div>
+        <div class="score-card" id="card-level">
+          <span class="score-label">Level</span>
+          <span class="score-value" id="current-level">1</span>
+        </div>
+      </section>
+
+      <!-- GAME CONTAINER — Canvas + Overlay -->
+      <main class="game-container" id="game-container">
+        <!-- Corner bracket decorations -->
+        <span class="corner corner--tl" aria-hidden="true"></span>
+        <span class="corner corner--tr" aria-hidden="true"></span>
+        <span class="corner corner--bl" aria-hidden="true"></span>
+        <span class="corner corner--br" aria-hidden="true"></span>
+
+        <!-- HTML5 Canvas: the game board -->
+        <canvas
+          id="game-canvas"
+          class="game-canvas"
+          width="400"
+          height="400"
+          role="img"
+          aria-label="Snake Game Canvas"
+        ></canvas>
+
+        <!-- Overlay: shown on IDLE / PAUSED / GAME_OVER states -->
+        <div class="game-overlay" id="game-overlay">
+          <div class="overlay-content">
+            <p class="overlay-emoji" aria-hidden="true">&#x1F40D;</p>
+            <h2 class="overlay-title" id="overlay-title">Ready?</h2>
+            <p class="overlay-message" id="overlay-message">
+              Press <kbd>Space</kbd>, use <kbd>&#x2191;&#x2193;&#x2190;&#x2192;</kbd> or swipe to start
+            </p>
+            <button class="btn-start" id="btn-start" type="button">Start Game</button>
+          </div>
+        </div>
+      </main>
+
+      <!-- MOBILE D-PAD (visible only on small screens via CSS) -->
+      <nav class="dpad" id="dpad" aria-label="On-screen directional controls">
+        <button class="dpad-btn dpad-btn--up"    id="dpad-up"    type="button" aria-label="Move up">&#x2191;</button>
+        <button class="dpad-btn dpad-btn--left"  id="dpad-left"  type="button" aria-label="Move left">&#x2190;</button>
+        <button class="dpad-btn dpad-btn--right" id="dpad-right" type="button" aria-label="Move right">&#x2192;</button>
+        <button class="dpad-btn dpad-btn--down"  id="dpad-down"  type="button" aria-label="Move down">&#x2193;</button>
+      </nav>
+
+      <!-- KEYBOARD CONTROLS HINT (desktop) -->
+      <footer class="controls-hint" id="controls-hint" aria-label="Controls Guide">
+        <div class="hint-group">
+          <kbd class="key-icon" aria-label="Up arrow">&#x2191;</kbd>
+          <kbd class="key-icon" aria-label="Down arrow">&#x2193;</kbd>
+          <kbd class="key-icon" aria-label="Left arrow">&#x2190;</kbd>
+          <kbd class="key-icon" aria-label="Right arrow">&#x2192;</kbd>
+          <span class="hint-label">Move</span>
+        </div>
+        <div class="hint-group">
+          <kbd class="key-icon" aria-label="W key">W</kbd>
+          <kbd class="key-icon" aria-label="A key">A</kbd>
+          <kbd class="key-icon" aria-label="S key">S</kbd>
+          <kbd class="key-icon" aria-label="D key">D</kbd>
+          <span class="hint-label">Also move</span>
+        </div>
+        <div class="hint-group">
+          <kbd class="key-icon" aria-label="Space bar">Space</kbd>
+          <kbd class="key-icon" aria-label="P key">P</kbd>
+          <span class="hint-label">Pause</span>
+        </div>
+      </footer>
+
+    </div><!-- /#app-wrapper -->
+
+    <script src="script.js" defer></script>
+  </body>
+</html>
